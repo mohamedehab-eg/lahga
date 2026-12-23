@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>لهجة · Lahga</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>لهجة <span class="latin">Lahga</span></h1>
+      <p class="tagline">اكتب جملة عربية، والنموذج يقولك أقرب لهجة ليها: مصري، ليبي، لبناني، سوداني، ولا مغربي.</p>
+    </header>
+
+    <section class="card">
+      <label for="text">الجملة</label>
+      <textarea id="text" maxlength="{{ max_length }}" rows="3" placeholder="مثال: انا رايح الشغل دلوقتي"></textarea>
+
+      <div class="examples">
+        <span>جرّب:</span>
+        {% for example in examples %}
+          <button class="chip" type="button" data-text="{{ example.text }}">{{ labels[example.dialect].ar }}</button>
+        {% endfor %}
+      </div>
+
+      <div class="actions">
+        <button id="go" type="button">حلّل الجملة</button>
+        <span id="status" class="status"></span>
+      </div>
+    </section>
+
+    <section id="result" class="card result hidden">
+      <div class="answer">
+        <span class="label">النتيجة</span>
+        <strong id="answer-name">-</strong>
+        <span id="answer-confidence" class="confidence">-</span>
+      </div>
+
+      <div id="bars" class="bars"></div>
+
+      <div class="cues">
+        <span class="label">كلمات رجّحت الكفّة</span>
+        <div id="cue-words" class="chips"></div>
+      </div>
+    </section>
+
+    <footer>
+      <p>
+        نموذج TF-IDF + Softmax Regression مكتوب بـ numpy، اتدرّب على
+        {% if card.n_train %}{{ "{:,}".format(card.n_train) }}{% else %}-{% endif %}
+        تغريدة من
+        <a href="https://huggingface.co/datasets/amgadhasan/arabic_tweets_dialects" target="_blank" rel="noopener">مجموعة بيانات عامة</a>.
+        {% if card.test_accuracy %}
+          الدقة على بيانات الاختبار: <b dir="ltr">{{ (card.test_accuracy * 100) | round(1) }}%</b>.
+        {% endif %}
+        {% if card.n_features %} عدد الخصائص: {{ "{:,}".format(card.n_features) }}.{% endif %}
+      </p>
+      <p class="muted">النتيجة تخمين إحصائي، مش حكم لغوي. النص القصير أو المكتوب بالفصحى بيبقى أصعب على النموذج.</p>
+      <p class="muted api">API: <code dir="ltr">POST /api/predict</code> · <code dir="ltr">GET /api/info</code></p>
+    </footer>
+  </main>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

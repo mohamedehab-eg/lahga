@@ -1,0 +1,5 @@
+Flask>=3.0,<4.0
+numpy>=1.26,<3.0
+pytest>=8.0,<10.0
+
+# pandas is only needed to rebuild the dataset: python tools/build_dataset.py
